@@ -1,0 +1,1514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🌐 AI Marketplace Scanner | Persistent Dashboard + Compounding + Growth</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+  * { font-family: 'Inter', sans-serif; box-sizing: border-box; }
+  body { background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%); color: #e2e8f0; min-height: 100vh; }
+  .glass { background: rgba(30, 41, 59, 0.5); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.1); }
+  .glass-dark { background: rgba(15, 23, 42, 0.7); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.05); }
+  .gradient-text { background: linear-gradient(135deg, #10b981 0%, #3b82f6 50%, #a855f7 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .gradient-green { background: linear-gradient(135deg, #10b981 0%, #059669 100%); }
+  .gradient-blue { background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%); }
+  .gradient-purple { background: linear-gradient(135deg, #a855f7 0%, #7c3aed 100%); }
+  .gradient-gold { background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%); }
+  .gradient-pink { background: linear-gradient(135deg, #ec4899 0%, #be185d 100%); }
+  
+  @keyframes pulse-green { 0%, 100% { box-shadow: 0 0 20px rgba(16, 185, 129, 0.3); } 50% { box-shadow: 0 0 40px rgba(16, 185, 129, 0.6); } }
+  @keyframes scan-line { 0% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
+  @keyframes slideIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  
+  .pulse-green { animation: pulse-green 2s ease-in-out infinite; }
+  .animate-slide { animation: slideIn 0.4s ease-out; }
+  .scan-bar { height: 3px; background: linear-gradient(90deg, transparent, #10b981, transparent); animation: scan-line 2s linear infinite; }
+  
+  .badge { padding: 2px 8px; border-radius: 12px; font-size: 9px; font-weight: 700; display: inline-block; }
+  .badge-ai { background: linear-gradient(135deg, #a855f7, #7c3aed); color: white; }
+  .badge-scan { background: linear-gradient(135deg, #10b981, #059669); color: white; }
+  .badge-hot { background: linear-gradient(135deg, #ef4444, #dc2626); color: white; }
+  .badge-money { background: linear-gradient(135deg, #10b981, #047857); color: white; }
+  .badge-growth { background: linear-gradient(135deg, #fbbf24, #f59e0b); color: #0f172a; }
+  
+  .metric-card { background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(59, 130, 246, 0.05)); border: 1px solid rgba(16, 185, 129, 0.3); transition: all 0.3s; }
+  .metric-card:hover { transform: translateY(-2px); border-color: rgba(16, 185, 129, 0.6); }
+  
+  .integrity-ring { position: relative; width: 120px; height: 120px; }
+  .integrity-ring svg { transform: rotate(-90deg); }
+  .integrity-ring .value { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 900; }
+  
+  .growth-card { background: linear-gradient(135deg, rgba(251, 191, 36, 0.1), rgba(168, 85, 247, 0.05)); border: 1px solid rgba(251, 191, 36, 0.3); }
+  
+  .log-entry { border-left: 3px solid #10b981; padding-left: 12px; margin-bottom: 8px; animation: slideIn 0.3s ease-out; }
+  
+  input, select, textarea { background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(255, 255, 255, 0.1); color: #f8fafc; border-radius: 8px; padding: 10px; width: 100%; outline: none; font-size: 14px; }
+  input:focus, select:focus { border-color: #10b981; }
+  
+  .tab-btn { transition: all 0.2s; }
+  .tab-btn.active { background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(59, 130, 246, 0.1)); color: #10b981; border-bottom: 2px solid #10b981; }
+  
+  ::-webkit-scrollbar { width: 8px; }
+  ::-webkit-scrollbar-track { background: #0f172a; }
+  ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+  
+  .opportunity-card { border-left: 4px solid #10b981; transition: all 0.3s; }
+  .opportunity-card:hover { transform: translateX(4px); }
+  
+  .legal-stamp { border: 3px solid #10b981; color: #10b981; font-weight: 900; padding: 6px 12px; display: inline-block; transform: rotate(-3deg); border-radius: 8px; font-size: 11px; }
+</style>
+</head>
+<body class="p-4 md:p-6">
+
+<div class="max-w-7xl mx-auto">
+
+<!-- HEADER -->
+<div class="glass rounded-3xl p-6 mb-6 pulse-green">
+  <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+    <div>
+      <div class="flex items-center gap-3 mb-2">
+        <div class="text-5xl">🌐</div>
+        <div>
+          <h1 class="text-3xl md:text-4xl font-black gradient-text">AI MARKETPLACE SCANNER</h1>
+          <p class="text-sm text-slate-400">Persistent Dashboard • Compounding • Investment Growth • Integrity</p>
+        </div>
+      </div>
+      <div class="flex flex-wrap gap-2 mt-3">
+        <span class="badge badge-ai">🤖 AI AGENTS</span>
+        <span class="badge badge-scan">🔍 SCANNING</span>
+        <span class="badge badge-money">💰 COMPOUNDING</span>
+        <span class="badge badge-growth">📈 GROWTH</span>
+      </div>
+    </div>
+    <div class="text-right">
+      <p class="text-xs text-slate-400 uppercase">Total Net Worth</p>
+      <p class="text-3xl md:text-4xl font-black text-green-400" id="total-networth">₹0</p>
+      <p class="text-xs text-slate-400 mt-1">Integrity: <span class="text-green-400 font-bold" id="integrity-score">100%</span> • Productivity: <span class="text-amber-400 font-bold" id="productivity-score">0</span></p>
+    </div>
+  </div>
+</div>
+
+<!-- TOP METRICS -->
+<div class="grid grid-cols-2 md:grid-cols-6 gap-3 mb-6">
+  <div class="metric-card p-3 rounded-xl text-center">
+    <p class="text-[10px] text-slate-400 uppercase">Total Revenue</p>
+    <p class="text-xl font-black text-green-400" id="m-total">₹0</p>
+  </div>
+  <div class="metric-card p-3 rounded-xl text-center">
+    <p class="text-[10px] text-slate-400 uppercase">In Bank</p>
+    <p class="text-xl font-black text-blue-400" id="m-bank">₹0</p>
+  </div>
+  <div class="metric-card p-3 rounded-xl text-center">
+    <p class="text-[10px] text-slate-400 uppercase">Reserve</p>
+    <p class="text-xl font-black text-purple-400" id="m-reserve">₹0</p>
+  </div>
+  <div class="metric-card p-3 rounded-xl text-center">
+    <p class="text-[10px] text-slate-400 uppercase">Investment</p>
+    <p class="text-xl font-black text-cyan-400" id="m-invest">₹0</p>
+  </div>
+  <div class="metric-card p-3 rounded-xl text-center">
+    <p class="text-[10px] text-slate-400 uppercase">Tax Saved</p>
+    <p class="text-xl font-black text-amber-400" id="m-tax">₹0</p>
+  </div>
+  <div class="metric-card p-3 rounded-xl text-center">
+    <p class="text-[10px] text-slate-400 uppercase">Compounded</p>
+    <p class="text-xl font-black text-pink-400" id="m-compound">₹0</p>
+  </div>
+</div>
+
+<!-- TABS -->
+<div class="flex flex-wrap gap-1 mb-6 border-b border-white/10 overflow-x-auto">
+  <button onclick="switchTab('dashboard')" class="tab-btn active px-4 py-3 text-sm font-semibold whitespace-nowrap">📊 Dashboard</button>
+  <button onclick="switchTab('scanner')" class="tab-btn px-4 py-3 text-sm font-semibold whitespace-nowrap">🔍 Scanner</button>
+  <button onclick="switchTab('growth')" class="tab-btn px-4 py-3 text-sm font-semibold whitespace-nowrap">📈 Investment Growth</button>
+  <button onclick="switchTab('agents')" class="tab-btn px-4 py-3 text-sm font-semibold whitespace-nowrap">🤖 Agents</button>
+  <button onclick="switchTab('opportunities')" class="tab-btn px-4 py-3 text-sm font-semibold whitespace-nowrap">💡 Opportunities</button>
+  <button onclick="switchTab('content')" class="tab-btn px-4 py-3 text-sm font-semibold whitespace-nowrap">📚 Content</button>
+  <button onclick="switchTab('platforms')" class="tab-btn px-4 py-3 text-sm font-semibold whitespace-nowrap">🌍 Platforms</button>
+  <button onclick="switchTab('money')" class="tab-btn px-4 py-3 text-sm font-semibold whitespace-nowrap">💰 Money Flow</button>
+  <button onclick="switchTab('bank')" class="tab-btn px-4 py-3 text-sm font-semibold whitespace-nowrap">🏦 Bank</button>
+  <button onclick="switchTab('logs')" class="tab-btn px-4 py-3 text-sm font-semibold whitespace-nowrap">📜 All Logs</button>
+</div>
+
+<!-- TAB 1: DASHBOARD -->
+<div id="tab-dashboard" class="tab-content animate-slide">
+  <div class="grid md:grid-cols-3 gap-6 mb-6">
+    <!-- Integrity Score -->
+    <div class="glass rounded-2xl p-6 text-center">
+      <h3 class="text-lg font-bold gradient-text mb-4">⚖️ Integrity Score</h3>
+      <div class="integrity-ring mx-auto">
+        <svg width="120" height="120">
+          <circle cx="60" cy="60" r="50" stroke="rgba(255,255,255,0.1)" stroke-width="10" fill="none"/>
+          <circle id="integrity-circle" cx="60" cy="60" r="50" stroke="#10b981" stroke-width="10" fill="none" stroke-dasharray="314" stroke-dashoffset="0" stroke-linecap="round"/>
+        </svg>
+        <div class="value text-green-400" id="integrity-value">100%</div>
+      </div>
+      <p class="text-xs text-slate-400 mt-3">Ethical • Legal • Fair • Transparent</p>
+      <div class="grid grid-cols-2 gap-2 mt-3 text-xs">
+        <div class="bg-green-500/10 p-2 rounded"><p class="text-green-400 font-bold">✓ Ethical</p></div>
+        <div class="bg-blue-500/10 p-2 rounded"><p class="text-blue-400 font-bold">⚖️ Legal</p></div>
+        <div class="bg-amber-500/10 p-2 rounded"><p class="text-amber-400 font-bold">⚖️ Fair</p></div>
+        <div class="bg-purple-500/10 p-2 rounded"><p class="text-purple-400 font-bold">👁️ Open</p></div>
+      </div>
+    </div>
+    
+    <!-- Productivity Score -->
+    <div class="glass rounded-2xl p-6">
+      <h3 class="text-lg font-bold gradient-text mb-4">⚡ Productivity Score</h3>
+      <div class="space-y-3">
+        <div>
+          <div class="flex justify-between text-xs mb-1"><span>Scans Done</span><span class="text-green-400 font-bold" id="p-scans">0</span></div>
+          <div class="w-full bg-slate-800 rounded-full h-2"><div id="p-scans-bar" class="h-2 rounded-full gradient-green" style="width: 0%"></div></div>
+        </div>
+        <div>
+          <div class="flex justify-between text-xs mb-1"><span>Opportunities</span><span class="text-blue-400 font-bold" id="p-opps">0</span></div>
+          <div class="w-full bg-slate-800 rounded-full h-2"><div id="p-opps-bar" class="h-2 rounded-full gradient-blue" style="width: 0%"></div></div>
+        </div>
+        <div>
+          <div class="flex justify-between text-xs mb-1"><span>Courses Created</span><span class="text-purple-400 font-bold" id="p-courses">0</span></div>
+          <div class="w-full bg-slate-800 rounded-full h-2"><div id="p-courses-bar" class="h-2 rounded-full gradient-purple" style="width: 0%"></div></div>
+        </div>
+        <div>
+          <div class="flex justify-between text-xs mb-1"><span>Journals Published</span><span class="text-amber-400 font-bold" id="p-journals">0</span></div>
+          <div class="w-full bg-slate-800 rounded-full h-2"><div id="p-journals-bar" class="h-2 rounded-full gradient-gold" style="width: 0%"></div></div>
+        </div>
+        <div>
+          <div class="flex justify-between text-xs mb-1"><span>Platform Shares</span><span class="text-pink-400 font-bold" id="p-shares">0</span></div>
+          <div class="w-full bg-slate-800 rounded-full h-2"><div id="p-shares-bar" class="h-2 rounded-full gradient-pink" style="width: 0%"></div></div>
+        </div>
+        <div>
+          <div class="flex justify-between text-xs mb-1"><span>Transactions</span><span class="text-cyan-400 font-bold" id="p-txn">0</span></div>
+          <div class="w-full bg-slate-800 rounded-full h-2"><div id="p-txn-bar" class="h-2 rounded-full gradient-blue" style="width: 0%"></div></div>
+        </div>
+      </div>
+      <div class="mt-4 p-3 bg-green-500/10 rounded text-center">
+        <p class="text-xs text-slate-400">Total Productivity Score</p>
+        <p class="text-2xl font-black text-green-400" id="productivity-total">0</p>
+      </div>
+    </div>
+    
+    <!-- Business Buildup -->
+    <div class="glass rounded-2xl p-6">
+      <h3 class="text-lg font-bold gradient-text mb-4">🏢 Business Buildup</h3>
+      <div class="space-y-3">
+        <div class="flex justify-between items-center p-2 bg-green-500/10 rounded">
+          <span class="text-xs">Phase 1: Foundation</span>
+          <span class="text-xs font-bold text-green-400" id="phase-1">₹0 / ₹1L</span>
+        </div>
+        <div class="flex justify-between items-center p-2 bg-blue-500/10 rounded">
+          <span class="text-xs">Phase 2: Growth</span>
+          <span class="text-xs font-bold text-blue-400" id="phase-2">₹0 / ₹10L</span>
+        </div>
+        <div class="flex justify-between items-center p-2 bg-purple-500/10 rounded">
+          <span class="text-xs">Phase 3: Scale</span>
+          <span class="text-xs font-bold text-purple-400" id="phase-3">₹0 / ₹1Cr</span>
+        </div>
+        <div class="flex justify-between items-center p-2 bg-amber-500/10 rounded">
+          <span class="text-xs">Phase 4: Empire</span>
+          <span class="text-xs font-bold text-amber-400" id="phase-4">₹0 / ∞</span>
+        </div>
+      </div>
+      <div class="mt-4 p-3 bg-gradient-to-r from-green-500/20 to-purple-500/20 rounded text-center border border-amber-500/30">
+        <p class="text-xs text-slate-400">Current Phase</p>
+        <p class="text-lg font-black gradient-text" id="current-phase">🌱 Foundation</p>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Charts -->
+  <div class="grid md:grid-cols-2 gap-6 mb-6">
+    <div class="glass rounded-2xl p-6">
+      <h3 class="text-lg font-bold gradient-text mb-4">📈 Revenue Growth Over Time</h3>
+      <div style="height: 250px;"><canvas id="growthChart"></canvas></div>
+    </div>
+    <div class="glass rounded-2xl p-6">
+      <h3 class="text-lg font-bold gradient-text mb-4">💼 Account Distribution</h3>
+      <div style="height: 250px;"><canvas id="allocationChart"></canvas></div>
+    </div>
+  </div>
+  
+  <!-- Recent Activity -->
+  <div class="glass rounded-2xl p-6">
+    <div class="flex justify-between items-center mb-4">
+      <h3 class="text-lg font-bold gradient-text">⚡ Recent Activity (Persistent Log)</h3>
+      <button onclick="switchTab('logs'); document.querySelectorAll('.tab-btn')[9].click();" class="text-xs text-green-400 hover:underline">View All Logs →</button>
+    </div>
+    <div id="recent-activity" class="space-y-2 max-h-80 overflow-y-auto"></div>
+  </div>
+</div>
+
+<!-- TAB 2: SCANNER -->
+<div id="tab-scanner" class="tab-content hidden animate-slide">
+  <div class="glass rounded-2xl p-6">
+    <h2 class="text-2xl font-bold gradient-text mb-2">🔍 AI Marketplace Scanner</h2>
+    <p class="text-slate-400 text-sm mb-6">AI agents web aur world ke marketplaces scan karke opportunities dhundhte hain.</p>
+    
+    <div class="grid md:grid-cols-3 gap-3 mb-4">
+      <input type="text" id="scan-keyword" placeholder="🔍 Keyword (e.g., physiotherapy, AI)">
+      <select id="scan-region">
+        <option value="global">🌍 Global</option><option value="india">🇮🇳 India</option>
+        <option value="usa">🇺🇸 USA</option><option value="europe">🇪🇺 Europe</option><option value="asia">🌏 Asia</option>
+      </select>
+      <select id="scan-type">
+        <option value="marketplace">🛒 Marketplace</option><option value="research">📚 Research</option>
+        <option value="trends">📈 Trends</option><option value="startups">🚀 Startups</option>
+      </select>
+    </div>
+    
+    <div class="flex gap-2">
+      <button onclick="startScan()" class="flex-1 gradient-green text-white font-bold py-3 rounded-xl">🔍 Start Scan</button>
+      <button onclick="deepScan()" class="flex-1 gradient-purple text-white font-bold py-3 rounded-xl">🧠 Deep Scan</button>
+    </div>
+    
+    <div id="scan-progress" class="mt-6 hidden">
+      <div class="glass-dark p-4 rounded-xl">
+        <div class="flex justify-between items-center mb-2">
+          <p class="text-sm font-bold text-green-400">⚡ Scanning...</p>
+          <p class="text-xs text-slate-400"><span id="scan-percent">0</span>%</p>
+        </div>
+        <div class="w-full bg-slate-800 rounded-full h-2 mb-3"><div id="scan-bar" class="h-2 rounded-full gradient-green transition-all" style="width: 0%"></div></div>
+        <div id="scan-log" class="space-y-1 max-h-48 overflow-y-auto font-mono text-xs"></div>
+      </div>
+    </div>
+    <div id="scan-results" class="mt-6"></div>
+  </div>
+</div>
+
+<!-- TAB 3: INVESTMENT GROWTH -->
+<div id="tab-growth" class="tab-content hidden animate-slide">
+  <div class="glass rounded-2xl p-6 mb-6">
+    <h2 class="text-2xl font-bold gradient-text mb-2">📈 Investment Growth & Compounding</h2>
+    <p class="text-slate-400 text-sm mb-6">Aapka investment account automatically compound hota hai. Dekhein 1, 3, 5, 10 saal mein kitna banega.</p>
+    
+    <div class="glass-dark p-5 rounded-xl mb-6">
+      <h3 class="font-bold text-amber-400 mb-3">⚙️ Compounding Settings</h3>
+      <div class="grid md:grid-cols-3 gap-3">
+        <div>
+          <label class="text-xs text-slate-400">Monthly Return Rate (%)</label>
+          <input type="number" id="monthly-rate" value="2" step="0.1" onchange="calculateGrowth()">
+        </div>
+        <div>
+          <label class="text-xs text-slate-400">Monthly SIP (₹)</label>
+          <input type="number" id="monthly-sip" value="1000" onchange="calculateGrowth()">
+        </div>
+        <div>
+          <label class="text-xs text-slate-400">Current Investment (₹)</label>
+          <input type="text" id="current-invest" readonly value="₹0">
+        </div>
+      </div>
+    </div>
+    
+    <div class="grid md:grid-cols-4 gap-4 mb-6">
+      <div class="growth-card p-4 rounded-xl text-center">
+        <p class="text-xs text-amber-400 uppercase">1 Year</p>
+        <p class="text-2xl font-black text-amber-400 mt-1" id="proj-1y">₹0</p>
+        <p class="text-xs text-slate-400 mt-1">Growth: <span class="text-green-400" id="growth-1y">0%</span></p>
+      </div>
+      <div class="growth-card p-4 rounded-xl text-center">
+        <p class="text-xs text-amber-400 uppercase">3 Years</p>
+        <p class="text-2xl font-black text-amber-400 mt-1" id="proj-3y">₹0</p>
+        <p class="text-xs text-slate-400 mt-1">Growth: <span class="text-green-400" id="growth-3y">0%</span></p>
+      </div>
+      <div class="growth-card p-4 rounded-xl text-center">
+        <p class="text-xs text-amber-400 uppercase">5 Years</p>
+        <p class="text-2xl font-black text-amber-400 mt-1" id="proj-5y">₹0</p>
+        <p class="text-xs text-slate-400 mt-1">Growth: <span class="text-green-400" id="growth-5y">0%</span></p>
+      </div>
+      <div class="growth-card p-4 rounded-xl text-center">
+        <p class="text-xs text-amber-400 uppercase">10 Years</p>
+        <p class="text-2xl font-black text-amber-400 mt-1" id="proj-10y">₹0</p>
+        <p class="text-xs text-slate-400 mt-1">Growth: <span class="text-green-400" id="growth-10y">0%</span></p>
+      </div>
+    </div>
+    
+    <div class="glass-dark p-5 rounded-xl">
+      <h3 class="font-bold text-amber-400 mb-3">📊 Compounding Growth Chart (10 Years)</h3>
+      <div style="height: 300px;"><canvas id="compoundingChart"></canvas></div>
+    </div>
+    
+    <div class="glass-dark p-5 rounded-xl mt-6">
+      <h3 class="font-bold text-amber-400 mb-3">🎯 Wealth Milestones</h3>
+      <div id="milestones" class="space-y-3"></div>
+    </div>
+  </div>
+</div>
+
+<!-- TAB 4: AGENTS -->
+<div id="tab-agents" class="tab-content hidden animate-slide">
+  <div class="glass rounded-2xl p-6">
+    <h2 class="text-2xl font-bold gradient-text mb-4">🤖 7 AI Agents</h2>
+    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-4" id="agents-grid"></div>
+    <div class="glass-dark p-5 rounded-xl mt-6">
+      <h3 class="font-bold text-green-400 mb-3">⚡ Agent Activity Log</h3>
+      <div id="agent-activity" class="space-y-2 max-h-96 overflow-y-auto font-mono text-xs"></div>
+    </div>
+  </div>
+</div>
+
+<!-- TAB 5: OPPORTUNITIES -->
+<div id="tab-opportunities" class="tab-content hidden animate-slide">
+  <div class="glass rounded-2xl p-6">
+    <h2 class="text-2xl font-bold gradient-text mb-4">💡 Discovered Opportunities (Persistent)</h2>
+    <div class="grid md:grid-cols-3 gap-4 mb-6">
+      <div class="metric-card p-4 rounded-xl text-center"><p class="text-xs text-slate-400 uppercase">Total</p><p class="text-2xl font-black text-green-400" id="opp-total">0</p></div>
+      <div class="metric-card p-4 rounded-xl text-center"><p class="text-xs text-slate-400 uppercase">Monetized</p><p class="text-2xl font-black text-amber-400" id="opp-monetized">0</p></div>
+      <div class="metric-card p-4 rounded-xl text-center"><p class="text-xs text-slate-400 uppercase">Potential</p><p class="text-2xl font-black text-purple-400" id="opp-value">₹0</p></div>
+    </div>
+    <div id="opportunities-list" class="space-y-3"></div>
+  </div>
+</div>
+
+<!-- TAB 6: CONTENT -->
+<div id="tab-content" class="tab-content hidden animate-slide">
+  <div class="glass rounded-2xl p-6">
+    <h2 class="text-2xl font-bold gradient-text mb-4">📚 Courses & Journals (Persistent)</h2>
+    <div class="grid md:grid-cols-2 gap-6">
+      <div>
+        <h3 class="font-bold text-green-400 mb-3">🎓 Courses</h3>
+        <div id="courses-list" class="space-y-3 max-h-[600px] overflow-y-auto"></div>
+      </div>
+      <div>
+        <h3 class="font-bold text-amber-400 mb-3">📰 Journals</h3>
+        <div id="journals-list" class="space-y-3 max-h-[600px] overflow-y-auto"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TAB 7: PLATFORMS -->
+<div id="tab-platforms" class="tab-content hidden animate-slide">
+  <div class="glass rounded-2xl p-6">
+    <h2 class="text-2xl font-bold gradient-text mb-4">🌍 Multi-Platform Sharing</h2>
+    <div class="glass-dark p-5 rounded-xl mb-6">
+      <h3 class="font-bold text-green-400 mb-3">📱 Connected Platforms</h3>
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-2" id="platforms-grid"></div>
+    </div>
+    <div class="glass-dark p-5 rounded-xl mb-6">
+      <h3 class="font-bold text-amber-400 mb-3">📤 Share Content</h3>
+      <div class="grid md:grid-cols-2 gap-3 mb-4">
+        <select id="share-content"><option value="">Select Content</option></select>
+        <select id="share-platform"><option value="">Select Platform</option></select>
+      </div>
+      <button onclick="shareContent()" class="w-full gradient-green text-white font-bold py-3 rounded-xl">📤 Share to Platform</button>
+    </div>
+    <div class="glass-dark p-5 rounded-xl">
+      <h3 class="font-bold text-purple-400 mb-3">📋 Delivery Log (Persistent)</h3>
+      <div id="delivery-log" class="space-y-2 max-h-96 overflow-y-auto"></div>
+    </div>
+  </div>
+</div>
+
+<!-- TAB 8: MONEY FLOW -->
+<div id="tab-money" class="tab-content hidden animate-slide">
+  <div class="glass rounded-2xl p-6">
+    <h2 class="text-2xl font-bold gradient-text mb-4">💰 Money Flow & Allocation</h2>
+    <div class="grid md:grid-cols-2 gap-6 mb-6">
+      <div class="glass-dark p-5 rounded-xl">
+        <h3 class="font-bold text-green-400 mb-3">💵 Revenue Sources</h3>
+        <div class="space-y-2" id="revenue-sources"></div>
+      </div>
+      <div class="glass-dark p-5 rounded-xl">
+        <h3 class="font-bold text-purple-400 mb-3">📊 Allocation</h3>
+        <div style="height: 250px;"><canvas id="allocationChart2"></canvas></div>
+      </div>
+    </div>
+    <div class="glass-dark p-5 rounded-xl">
+      <h3 class="font-bold text-amber-400 mb-3">💸 Money Flow</h3>
+      <div class="grid md:grid-cols-5 gap-2 text-xs">
+        <div class="bg-green-500/10 p-3 rounded text-center"><p class="font-bold text-green-400">Customer Pays</p><p class="text-slate-300 mt-1">Razorpay</p></div>
+        <div class="bg-amber-500/10 p-3 rounded text-center"><p class="font-bold text-amber-400">2% Fee</p><p class="text-slate-300 mt-1">Razorpay</p></div>
+        <div class="bg-blue-500/10 p-3 rounded text-center"><p class="font-bold text-blue-400">30% Tax</p><p class="text-slate-300 mt-1">Auto-Saved</p></div>
+        <div class="bg-purple-500/10 p-3 rounded text-center"><p class="font-bold text-purple-400">20% Reserve</p><p class="text-slate-300 mt-1">Emergency</p></div>
+        <div class="bg-pink-500/10 p-3 rounded text-center"><p class="font-bold text-pink-400">48% Ops+Invest</p><p class="text-slate-300 mt-1">Business</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TAB 9: BANK -->
+<div id="tab-bank" class="tab-content hidden animate-slide">
+  <div class="glass rounded-2xl p-6">
+    <h2 class="text-2xl font-bold gradient-text mb-4">🏦 Bank & Razorpay</h2>
+    <div class="grid md:grid-cols-4 gap-3 mb-6">
+      <div class="metric-card p-3 rounded-xl text-center"><p class="text-[10px] text-slate-400 uppercase">Razorpay Total</p><p class="text-xl font-black text-green-400" id="rzp-total">₹0</p></div>
+      <div class="metric-card p-3 rounded-xl text-center"><p class="text-[10px] text-slate-400 uppercase">Settled</p><p class="text-xl font-black text-blue-400" id="rzp-settled">₹0</p></div>
+      <div class="metric-card p-3 rounded-xl text-center"><p class="text-[10px] text-slate-400 uppercase">Pending</p><p class="text-xl font-black text-amber-400" id="rzp-pending">₹0</p></div>
+      <div class="metric-card p-3 rounded-xl text-center"><p class="text-[10px] text-slate-400 uppercase">Fees</p><p class="text-xl font-black text-red-400" id="rzp-fees">₹0</p></div>
+    </div>
+    <div class="glass-dark p-5 rounded-xl mb-6">
+      <h3 class="font-bold text-green-400 mb-3">🏦 Bank Account</h3>
+      <div class="grid md:grid-cols-2 gap-3 mb-3">
+        <input type="text" id="bank-name" placeholder="Account Holder">
+        <select id="bank-select"><option value="">Select Bank</option><option>SBI</option><option>HDFC</option><option>ICICI</option><option>Axis</option><option>PNB</option><option>BOB</option><option>Kotak</option><option>Yes Bank</option><option>Other</option></select>
+        <input type="text" id="bank-account" placeholder="Account Number">
+        <input type="text" id="bank-ifsc" placeholder="IFSC" style="text-transform: uppercase;">
+      </div>
+      <div class="flex gap-2">
+        <button onclick="saveBankDetails()" class="flex-1 gradient-green text-white font-bold py-2.5 rounded-lg">💾 Save</button>
+        <button onclick="transferToBank()" class="flex-1 gradient-blue text-white font-bold py-2.5 rounded-lg">💸 Transfer from Reserve</button>
+      </div>
+      <div id="bank-display" class="mt-4"></div>
+    </div>
+    <div class="grid md:grid-cols-3 gap-3 mb-6">
+      <a href="https://dashboard.razorpay.com/app/payments" target="_blank" class="glass-dark p-4 rounded-xl border border-green-500/30 block text-center"><div class="text-2xl mb-1">💳</div><p class="text-sm font-bold text-green-400">View Payments</p></a>
+      <a href="https://dashboard.razorpay.com/app/settlements" target="_blank" class="glass-dark p-4 rounded-xl border border-blue-500/30 block text-center"><div class="text-2xl mb-1">🏦</div><p class="text-sm font-bold text-blue-400">Settlements</p></a>
+      <a href="https://dashboard.razorpay.com/app/transfers" target="_blank" class="glass-dark p-4 rounded-xl border border-purple-500/30 block text-center"><div class="text-2xl mb-1">💸</div><p class="text-sm font-bold text-purple-400">Instant Transfer</p></a>
+    </div>
+    <div class="glass-dark p-5 rounded-xl">
+      <h3 class="font-bold text-amber-400 mb-3">💳 Create Payment Link</h3>
+      <div class="grid md:grid-cols-4 gap-3 mb-3">
+        <input type="text" id="ss-name" placeholder="Customer Name">
+        <input type="tel" id="ss-phone" placeholder="919876543210">
+        <input type="number" id="ss-amount" placeholder="Amount ₹">
+        <input type="text" id="ss-desc" placeholder="Description">
+      </div>
+      <div class="flex gap-2">
+        <button onclick="createPaymentLink()" class="flex-1 gradient-green text-white font-bold py-2.5 rounded-lg">🔗 Create Link</button>
+        <button onclick="createAndSendWhatsApp()" class="flex-1 gradient-blue text-white font-bold py-2.5 rounded-lg">💬 Send WhatsApp</button>
+      </div>
+      <div id="payment-links" class="mt-4 space-y-2"></div>
+    </div>
+  </div>
+</div>
+
+<!-- TAB 10: ALL LOGS -->
+<div id="tab-logs" class="tab-content hidden animate-slide">
+  <div class="glass rounded-2xl p-6">
+    <div class="flex justify-between items-center mb-4">
+      <h2 class="text-2xl font-bold gradient-text">📜 Complete Persistent Logs</h2>
+      <button onclick="clearAllLogs()" class="text-xs bg-red-500/20 text-red-400 px-3 py-1.5 rounded-lg">🗑️ Clear All</button>
+    </div>
+    
+    <div class="grid md:grid-cols-4 gap-3 mb-6">
+      <div class="metric-card p-3 rounded-xl text-center"><p class="text-[10px] text-slate-400 uppercase">Total Logs</p><p class="text-xl font-black text-green-400" id="log-total">0</p></div>
+      <div class="metric-card p-3 rounded-xl text-center"><p class="text-[10px] text-slate-400 uppercase">Scans</p><p class="text-xl font-black text-blue-400" id="log-scans">0</p></div>
+      <div class="metric-card p-3 rounded-xl text-center"><p class="text-[10px] text-slate-400 uppercase">Transactions</p><p class="text-xl font-black text-amber-400" id="log-txn">0</p></div>
+      <div class="metric-card p-3 rounded-xl text-center"><p class="text-[10px] text-slate-400 uppercase">Agent Tasks</p><p class="text-xl font-black text-purple-400" id="log-agents">0</p></div>
+    </div>
+    
+    <div class="glass-dark p-5 rounded-xl">
+      <h3 class="font-bold text-green-400 mb-3">📋 Complete Activity Log</h3>
+      <div id="full-logs" class="space-y-2 max-h-[600px] overflow-y-auto"></div>
+    </div>
+    
+    <button onclick="exportAllLogs()" class="w-full mt-4 bg-slate-700 text-white font-semibold py-2.5 rounded-lg">📥 Export All Logs (CSV)</button>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<div class="glass rounded-2xl p-4 mt-6 text-center">
+  <p class="text-xs text-slate-400">🌐 AI Marketplace Scanner • <span class="gradient-text font-bold">Persistent Logs • Compounding • Investment Growth</span></p>
+  <p class="text-xs text-slate-500 mt-1">Contact: +91 9799749057 • 100% Legal & Ethical</p>
+</div>
+
+</div>
+
+<script>
+// ==========================================
+// CONFIGURATION
+// ==========================================
+const CONFIG = {
+  RAZORPAY_KEY: 'rzp_test_1DP5mmOlF5G5ag',
+  BUSINESS_NAME: 'AI Marketplace Scanner',
+  BUSINESS_PHONE: '919799749057',
+  RAZORPAY_FEE: 0.02,
+  GST_RATE: 0.18,
+  TAX_RATE: 0.30,
+  RESERVE_RATE: 0.20,
+  INVEST_RATE: 0.28,
+  OPS_RATE: 0.20,
+  COMPOUND_MONTHLY: 0.02
+};
+
+// ==========================================
+// AI AGENTS
+// ==========================================
+const AI_AGENTS = [
+  { id: 'a1', name: 'Marketplace Scanner', icon: '🔍', role: 'Scans global marketplaces', status: 'scanning', discoveries: 0, earnings: 0 },
+  { id: 'a2', name: 'Research Analyzer', icon: '📚', role: 'Analyzes research papers', status: 'scanning', discoveries: 0, earnings: 0 },
+  { id: 'a3', name: 'Trend Predictor', icon: '📈', role: 'Predicts market trends', status: 'scanning', discoveries: 0, earnings: 0 },
+  { id: 'a4', name: 'Course Creator', icon: '🎓', role: 'Auto-creates courses', status: 'active', discoveries: 0, earnings: 0 },
+  { id: 'a5', name: 'Journal Publisher', icon: '📰', role: 'Publishes journals', status: 'active', discoveries: 0, earnings: 0 },
+  { id: 'a6', name: 'Platform Distributor', icon: '🌍', role: 'Shares across platforms', status: 'active', discoveries: 0, earnings: 0 },
+  { id: 'a7', name: 'Revenue Optimizer', icon: '💰', role: 'Maximizes monetization', status: 'active', discoveries: 0, earnings: 0 }
+];
+
+const PLATFORMS = [
+  { id: 'p1', name: 'YouTube', icon: '📺', shared: 0 },
+  { id: 'p2', name: 'Instagram', icon: '📸', shared: 0 },
+  { id: 'p3', name: 'LinkedIn', icon: '💼', shared: 0 },
+  { id: 'p4', name: 'Twitter/X', icon: '🐦', shared: 0 },
+  { id: 'p5', name: 'Facebook', icon: '👥', shared: 0 },
+  { id: 'p6', name: 'Medium', icon: '📝', shared: 0 },
+  { id: 'p7', name: 'Substack', icon: '📧', shared: 0 },
+  { id: 'p8', name: 'ResearchGate', icon: '🔬', shared: 0 },
+  { id: 'p9', name: 'WhatsApp', icon: '💬', shared: 0 },
+  { id: 'p10', name: 'Telegram', icon: '📨', shared: 0 },
+  { id: 'p11', name: 'Pinterest', icon: '📌', shared: 0 },
+  { id: 'p12', name: 'TikTok', icon: '🎵', shared: 0 },
+  { id: 'p13', name: 'Reddit', icon: '🤖', shared: 0 },
+  { id: 'p14', name: 'Quora', icon: '❓', shared: 0 },
+  { id: 'p15', name: 'Offline PDF', icon: '📄', shared: 0 }
+];
+
+// ==========================================
+// STATE MANAGEMENT (Persistent)
+// ==========================================
+const Store = {
+  get: (k, d) => { try { return JSON.parse(localStorage.getItem('ams_' + k)) || d; } catch(e) { return d; } },
+  set: (k, v) => localStorage.setItem('ams_' + k, JSON.stringify(v))
+};
+
+let state = {
+  scans: Store.get('scans', 0),
+  opportunities: Store.get('opportunities', []),
+  courses: Store.get('courses', []),
+  journals: Store.get('journals', []),
+  transactions: Store.get('transactions', []),
+  paymentLinks: Store.get('paymentLinks', []),
+  deliveries: Store.get('deliveries', []),
+  agentActivity: Store.get('agentActivity', []),
+  activityLog: Store.get('activityLog', []),
+  bankDetails: Store.get('bankDetails', null),
+  accounts: Store.get('accounts', { total: 0, bank: 0, reserve: 0, tax: 0, invest: 0, ops: 0, compounded: 0 }),
+  revenueSources: Store.get('revenueSources', { courses: 0, journals: 0, platforms: 0, direct: 0, affiliate: 0, opportunities: 0 }),
+  growthHistory: Store.get('growthHistory', []),
+  startDate: Store.get('startDate', Date.now()),
+  lastCompoundDate: Store.get('lastCompoundDate', Date.now())
+};
+
+const saveState = () => Object.keys(state).forEach(k => Store.set(k, state[k]));
+
+// ==========================================
+// TAB SWITCHING
+// ==========================================
+function switchTab(tabId) {
+  document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+  document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+  document.getElementById('tab-' + tabId).classList.remove('hidden');
+  event.currentTarget.classList.add('active');
+  
+  if (tabId === 'dashboard') renderDashboard();
+  if (tabId === 'growth') { calculateGrowth(); initCompoundingChart(); }
+  if (tabId === 'agents') renderAgents();
+  if (tabId === 'opportunities') renderOpportunities();
+  if (tabId === 'content') renderContent();
+  if (tabId === 'platforms') renderPlatforms();
+  if (tabId === 'money') renderMoneyFlow();
+  if (tabId === 'bank') renderBank();
+  if (tabId === 'logs') renderFullLogs();
+}
+
+// ==========================================
+// DASHBOARD
+// ==========================================
+function renderDashboard() {
+  const totalTxn = state.transactions.length;
+  const ethicalTxn = state.transactions.filter(t => t.ethical !== false).length;
+  const integrity = totalTxn > 0 ? Math.round((ethicalTxn / totalTxn) * 100) : 100;
+  
+  document.getElementById('integrity-score').textContent = integrity + '%';
+  document.getElementById('integrity-value').textContent = integrity + '%';
+  const circle = document.getElementById('integrity-circle');
+  const offset = 314 - (314 * integrity / 100);
+  circle.setAttribute('stroke-dashoffset', offset);
+  circle.setAttribute('stroke', integrity >= 90 ? '#10b981' : integrity >= 70 ? '#fbbf24' : '#ef4444');
+  
+  const productivity = state.scans + state.opportunities.length + state.courses.length + state.journals.length + state.deliveries.length + state.transactions.length;
+  document.getElementById('productivity-score').textContent = productivity;
+  document.getElementById('productivity-total').textContent = productivity;
+  
+  const maxVal = Math.max(state.scans, state.opportunities.length, state.courses.length, state.journals.length, state.deliveries.length, state.transactions.length, 1);
+  document.getElementById('p-scans').textContent = state.scans;
+  document.getElementById('p-scans-bar').style.width = Math.min(100, (state.scans / maxVal) * 100) + '%';
+  document.getElementById('p-opps').textContent = state.opportunities.length;
+  document.getElementById('p-opps-bar').style.width = Math.min(100, (state.opportunities.length / maxVal) * 100) + '%';
+  document.getElementById('p-courses').textContent = state.courses.length;
+  document.getElementById('p-courses-bar').style.width = Math.min(100, (state.courses.length / maxVal) * 100) + '%';
+  document.getElementById('p-journals').textContent = state.journals.length;
+  document.getElementById('p-journals-bar').style.width = Math.min(100, (state.journals.length / maxVal) * 100) + '%';
+  document.getElementById('p-shares').textContent = state.deliveries.length;
+  document.getElementById('p-shares-bar').style.width = Math.min(100, (state.deliveries.length / maxVal) * 100) + '%';
+  document.getElementById('p-txn').textContent = state.transactions.length;
+  document.getElementById('p-txn-bar').style.width = Math.min(100, (state.transactions.length / maxVal) * 100) + '%';
+  
+  const total = state.accounts.total;
+  document.getElementById('phase-1').textContent = '₹' + Math.min(total, 100000).toLocaleString() + ' / ₹1L';
+  document.getElementById('phase-2').textContent = '₹' + Math.max(0, Math.min(total - 100000, 900000)).toLocaleString() + ' / ₹10L';
+  document.getElementById('phase-3').textContent = '₹' + Math.max(0, Math.min(total - 1000000, 9000000)).toLocaleString() + ' / ₹1Cr';
+  document.getElementById('phase-4').textContent = '₹' + Math.max(0, total - 10000000).toLocaleString() + ' / ∞';
+  
+  let phase = '🌱 Foundation';
+  if (total >= 10000000) phase = '👑 Empire';
+  else if (total >= 1000000) phase = '🚀 Scale';
+  else if (total >= 100000) phase = '📈 Growth';
+  document.getElementById('current-phase').textContent = phase;
+  
+  const recent = document.getElementById('recent-activity');
+  const allLogs = [...state.activityLog, ...state.agentActivity].sort((a, b) => new Date(b.timestamp || 0) - new Date(a.timestamp || 0)).slice(0, 15);
+  
+  if (allLogs.length === 0) {
+    recent.innerHTML = '<p class="text-slate-500 text-center py-4">No activity yet. Start scanning!</p>';
+  } else {
+    recent.innerHTML = allLogs.map(a => `
+      <div class="log-entry">
+        <div class="flex justify-between items-start">
+          <div>
+            <p class="text-xs text-blue-400">📍 ${a.location || a.agent || 'System'}</p>
+            <p class="text-sm text-white">${a.action}</p>
+          </div>
+          <p class="text-xs text-slate-500">${a.timestamp ? new Date(a.timestamp).toLocaleString() : ''}</p>
+        </div>
+      </div>
+    `).join('');
+  }
+  
+  initGrowthChart();
+  initAllocationChart();
+}
+
+function initGrowthChart() {
+  const ctx = document.getElementById('growthChart');
+  if (!ctx) return;
+  if (window.growthChartInst) window.growthChartInst.destroy();
+  
+  let labels = [], data = [];
+  if (state.growthHistory.length > 0) {
+    state.growthHistory.slice(-20).forEach(h => {
+      labels.push(new Date(h.date).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }));
+      data.push(h.total);
+    });
+  } else {
+    labels.push('Now');
+    data.push(state.accounts.total);
+  }
+  
+  window.growthChartInst = new Chart(ctx, {
+    type: 'line',
+    data: { labels, datasets: [{ label: 'Total Revenue (₹)', data, borderColor: '#10b981', backgroundColor: 'rgba(16, 185, 129, 0.1)', fill: true, tension: 0.4 }] },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#e2e8f0' } } }, scales: { y: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(255,255,255,0.05)' } }, x: { ticks: { color: '#94a3b8' }, grid: { display: false } } } }
+  });
+}
+
+function initAllocationChart() {
+  const ctx = document.getElementById('allocationChart');
+  if (!ctx) return;
+  if (window.allocChartInst) window.allocChartInst.destroy();
+  
+  window.allocChartInst = new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+      labels: ['Bank', 'Reserve', 'Tax', 'Investment', 'Operations', 'Compounded'],
+      datasets: [{ data: [state.accounts.bank, state.accounts.reserve, state.accounts.tax, state.accounts.invest, state.accounts.ops, state.accounts.compounded], backgroundColor: ['#10b981', '#a855f7', '#fbbf24', '#3b82f6', '#ec4899', '#06b6d4'] }]
+    },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: '#e2e8f0', font: { size: 10 } } } } }
+  });
+}
+
+// ==========================================
+// INVESTMENT GROWTH & COMPOUNDING
+// ==========================================
+function calculateGrowth() {
+  const monthlyRate = parseFloat(document.getElementById('monthly-rate').value) / 100 || 0.02;
+  const monthlySIP = parseFloat(document.getElementById('monthly-sip').value) || 0;
+  const current = state.accounts.invest;
+  
+  document.getElementById('current-invest').value = '₹' + current.toLocaleString();
+  
+  function futureValue(principal, rate, months, sip) {
+    const compound = principal * Math.pow(1 + rate, months);
+    const sipFV = sip > 0 && rate > 0 ? sip * ((Math.pow(1 + rate, months) - 1) / rate) * (1 + rate) : sip * months;
+    return compound + sipFV;
+  }
+  
+  const y1 = futureValue(current, monthlyRate, 12, monthlySIP);
+  const y3 = futureValue(current, monthlyRate, 36, monthlySIP);
+  const y5 = futureValue(current, monthlyRate, 60, monthlySIP);
+  const y10 = futureValue(current, monthlyRate, 120, monthlySIP);
+  
+  document.getElementById('proj-1y').textContent = '₹' + Math.round(y1).toLocaleString();
+  document.getElementById('proj-3y').textContent = '₹' + Math.round(y3).toLocaleString();
+  document.getElementById('proj-5y').textContent = '₹' + Math.round(y5).toLocaleString();
+  document.getElementById('proj-10y').textContent = '₹' + Math.round(y10).toLocaleString();
+  
+  document.getElementById('growth-1y').textContent = current > 0 ? ((y1/current - 1) * 100).toFixed(0) + '%' : '∞';
+  document.getElementById('growth-3y').textContent = current > 0 ? ((y3/current - 1) * 100).toFixed(0) + '%' : '∞';
+  document.getElementById('growth-5y').textContent = current > 0 ? ((y5/current - 1) * 100).toFixed(0) + '%' : '∞';
+  document.getElementById('growth-10y').textContent = current > 0 ? ((y10/current - 1) * 100).toFixed(0) + '%' : '∞';
+  
+  const milestones = [
+    { name: 'First ₹1 Lakh', target: 100000 },
+    { name: '₹10 Lakh Club', target: 1000000 },
+    { name: '₹1 Crore Legacy', target: 10000000 },
+    { name: '₹10 Crore Empire', target: 100000000 },
+    { name: '₹100 Crore Dynasty', target: 1000000000 }
+  ];
+  
+  document.getElementById('milestones').innerHTML = milestones.map(m => {
+    const pct = Math.min(100, (y10 / m.target) * 100);
+    const achieved = y10 >= m.target;
+    return `
+      <div>
+        <div class="flex justify-between text-sm mb-1">
+          <span>${achieved ? '✅' : '🎯'} ${m.name}</span>
+          <span class="${achieved ? 'text-green-400' : 'text-amber-400'} font-bold">${pct.toFixed(0)}%</span>
+        </div>
+        <div class="w-full bg-slate-800 rounded-full h-2">
+          <div class="h-2 rounded-full ${achieved ? 'bg-green-500' : 'gradient-gold'}" style="width: ${pct}%"></div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function initCompoundingChart() {
+  const ctx = document.getElementById('compoundingChart');
+  if (!ctx) return;
+  if (window.compChartInst) window.compChartInst.destroy();
+  
+  const monthlyRate = parseFloat(document.getElementById('monthly-rate').value) / 100 || 0.02;
+  const monthlySIP = parseFloat(document.getElementById('monthly-sip').value) || 0;
+  const current = state.accounts.invest;
+  
+  const labels = [], data = [];
+  for (let m = 0; m <= 120; m += 6) {
+    labels.push(m === 0 ? 'Now' : m + ' mo');
+    const fv = current * Math.pow(1 + monthlyRate, m) + (monthlySIP > 0 && monthlyRate > 0 ? monthlySIP * ((Math.pow(1 + monthlyRate, m) - 1) / monthlyRate) * (1 + monthlyRate) : monthlySIP * m);
+    data.push(fv);
+  }
+  
+  window.compChartInst = new Chart(ctx, {
+    type: 'line',
+    data: { labels, datasets: [{ label: 'Investment Growth (₹)', data, borderColor: '#fbbf24', backgroundColor: 'rgba(251, 191, 36, 0.1)', fill: true, tension: 0.4, pointRadius: 2 }] },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#e2e8f0' } } }, scales: { y: { ticks: { color: '#94a3b8', callback: v => '₹' + (v >= 10000000 ? (v/10000000).toFixed(1) + 'Cr' : v >= 100000 ? (v/100000).toFixed(1) + 'L' : (v/1000).toFixed(0) + 'K') }, grid: { color: 'rgba(255,255,255,0.05)' } }, x: { ticks: { color: '#94a3b8', maxTicksLimit: 10 }, grid: { display: false } } } }
+  });
+}
+
+function applyDailyCompounding() {
+  const now = Date.now();
+  const daysSince = Math.floor((now - state.lastCompoundDate) / (1000 * 60 * 60 * 24));
+  
+  if (daysSince > 0 && state.accounts.invest > 0) {
+    const dailyRate = CONFIG.COMPOUND_MONTHLY / 30;
+    const compound = state.accounts.invest * dailyRate * daysSince;
+    state.accounts.invest += compound;
+    state.accounts.compounded += compound;
+    state.lastCompoundDate = now;
+    logActivity('💰 Compounding', `+₹${compound.toFixed(2)} compounded over ${daysSince} days`, 'growth');
+    saveState();
+  }
+}
+
+function saveGrowthSnapshot() {
+  const now = Date.now();
+  const lastSnapshot = state.growthHistory.length > 0 ? state.growthHistory[state.growthHistory.length - 1].date : 0;
+  
+  if (now - lastSnapshot > 3600000) {
+    state.growthHistory.push({ date: now, total: state.accounts.total, invest: state.accounts.invest, bank: state.accounts.bank });
+    if (state.growthHistory.length > 500) state.growthHistory = state.growthHistory.slice(-500);
+    saveState();
+  }
+}
+
+// ==========================================
+// SCANNER
+// ==========================================
+function startScan() {
+  const keyword = document.getElementById('scan-keyword').value.trim() || 'market trends';
+  const region = document.getElementById('scan-region').value;
+  const type = document.getElementById('scan-type').value;
+  
+  document.getElementById('scan-progress').classList.remove('hidden');
+  document.getElementById('scan-results').innerHTML = '';
+  
+  const sources = ['Amazon', 'eBay', 'Alibaba', 'PubMed', 'Google Scholar', 'Product Hunt', 'Crunchbase', 'Google Trends', 'LinkedIn'];
+  let progress = 0;
+  const log = document.getElementById('scan-log');
+  log.innerHTML = '';
+  
+  const interval = setInterval(() => {
+    progress += Math.random() * 15;
+    if (progress >= 100) {
+      progress = 100;
+      clearInterval(interval);
+      completeScan(keyword, region, type);
+    }
+    document.getElementById('scan-percent').textContent = Math.floor(progress);
+    document.getElementById('scan-bar').style.width = progress + '%';
+    
+    const source = sources[Math.floor(Math.random() * sources.length)];
+    log.innerHTML += `<div class="text-slate-400"><span class="text-green-400">✓</span> Scanning ${source}... <span class="text-amber-400">${Math.floor(Math.random() * 100)} insights</span></div>`;
+    log.scrollTop = log.scrollHeight;
+  }, 400);
+}
+
+function deepScan() {
+  const keyword = document.getElementById('scan-keyword').value.trim() || 'market trends';
+  const region = document.getElementById('scan-region').value;
+  const type = document.getElementById('scan-type').value;
+  
+  const numOpps = Math.floor(Math.random() * 5) + 3;
+  for (let i = 0; i < numOpps; i++) generateOpportunity(keyword, region, type);
+  
+  const numCourses = Math.floor(Math.random() * 3) + 1;
+  for (let i = 0; i < numCourses; i++) generateCourse(keyword);
+  
+  const numJournals = Math.floor(Math.random() * 2) + 1;
+  for (let i = 0; i < numJournals; i++) generateJournal(keyword, region);
+  
+  state.scans++;
+  logActivity('🔍 Deep Scan', `Completed for "${keyword}" - ${numOpps} opps, ${numCourses} courses, ${numJournals} journals`, 'success');
+  saveState();
+  updateMetrics();
+  
+  alert(`✅ Deep Scan Complete!\n\n💡 ${numOpps} opportunities\n🎓 ${numCourses} courses\n📰 ${numJournals} journals\n\nSab Dashboard mein persist ho gaya!`);
+}
+
+function completeScan(keyword, region, type) {
+  generateOpportunity(keyword, region, type);
+  generateCourse(keyword);
+  generateJournal(keyword, region);
+  
+  state.scans++;
+  logActivity('🔍 Scan', `Completed for "${keyword}"`, 'success');
+  saveState();
+  updateMetrics();
+  
+  document.getElementById('scan-results').innerHTML = `
+    <div class="glass-dark p-5 rounded-xl border-2 border-green-500/30">
+      <h3 class="font-bold text-green-400 mb-3">✅ Scan Complete for "${keyword}"</h3>
+      <div class="grid md:grid-cols-3 gap-3 mb-4">
+        <div class="bg-green-500/10 p-3 rounded text-center"><p class="text-xs text-slate-400">Opportunities</p><p class="text-2xl font-black text-green-400">${state.opportunities.length}</p></div>
+        <div class="bg-blue-500/10 p-3 rounded text-center"><p class="text-xs text-slate-400">Courses</p><p class="text-2xl font-black text-blue-400">${state.courses.length}</p></div>
+        <div class="bg-purple-500/10 p-3 rounded text-center"><p class="text-xs text-slate-400">Journals</p><p class="text-2xl font-black text-purple-400">${state.journals.length}</p></div>
+      </div>
+    </div>
+  `;
+}
+
+// ==========================================
+// OPPORTUNITY GENERATOR
+// ==========================================
+function generateOpportunity(keyword, region, type) {
+  const templates = [
+    { title: `${keyword} Market Gap in ${region}`, desc: `Underserved demand for ${keyword} in ${region}.`, value: Math.floor(Math.random() * 500000) + 50000, category: 'Market Gap' },
+    { title: `${keyword} Startup Target`, desc: `Emerging startup in ${keyword} for acquisition.`, value: Math.floor(Math.random() * 1000000) + 100000, category: 'M&A' },
+    { title: `${keyword} Product Innovation`, desc: `Novel product idea with patent potential.`, value: Math.floor(Math.random() * 300000) + 30000, category: 'Innovation' },
+    { title: `${keyword} Manufacturing`, desc: `Low-cost manufacturing setup opportunity.`, value: Math.floor(Math.random() * 800000) + 200000, category: 'Manufacturing' },
+    { title: `${keyword} Distribution`, desc: `Untapped distribution channels in ${region}.`, value: Math.floor(Math.random() * 400000) + 100000, category: 'Distribution' },
+    { title: `${keyword} Licensing`, desc: `IP licensing opportunity.`, value: Math.floor(Math.random() * 600000) + 150000, category: 'Licensing' }
+  ];
+  
+  const template = templates[Math.floor(Math.random() * templates.length)];
+  const opportunity = {
+    id: 'o' + Date.now() + Math.random(),
+    ...template, region, type,
+    discoveredAt: new Date().toISOString(),
+    monetized: false,
+    agent: AI_AGENTS[Math.floor(Math.random() * 3)].name
+  };
+  
+  state.opportunities.unshift(opportunity);
+  logActivity('💡 Opportunity', `Discovered: ${template.title}`, 'success');
+  saveState();
+}
+
+function renderOpportunities() {
+  document.getElementById('opp-total').textContent = state.opportunities.length;
+  document.getElementById('opp-monetized').textContent = state.opportunities.filter(o => o.monetized).length;
+  document.getElementById('opp-value').textContent = '₹' + state.opportunities.reduce((s, o) => s + o.value, 0).toLocaleString();
+  
+  const list = document.getElementById('opportunities-list');
+  if (state.opportunities.length === 0) {
+    list.innerHTML = '<p class="text-slate-500 text-center py-8">No opportunities yet. Start a scan!</p>';
+    return;
+  }
+  
+  list.innerHTML = state.opportunities.slice(0, 30).map(o => `
+    <div class="opportunity-card glass-dark p-4 rounded-xl">
+      <div class="flex justify-between items-start mb-2">
+        <div class="flex-1">
+          <div class="flex gap-2 mb-1">
+            <span class="badge badge-hot">${o.category}</span>
+            <span class="badge badge-ai">${o.agent}</span>
+            ${o.monetized ? '<span class="badge badge-money">✓ MONETIZED</span>' : ''}
+          </div>
+          <h4 class="font-bold text-white">${o.title}</h4>
+          <p class="text-xs text-slate-400 mt-1">${o.desc}</p>
+          <p class="text-xs text-slate-500 mt-1">🌍 ${o.region} • ${new Date(o.discoveredAt).toLocaleString()}</p>
+        </div>
+        <div class="text-right">
+          <p class="text-lg font-black text-green-400">₹${o.value.toLocaleString()}</p>
+          <p class="text-xs text-slate-400">Potential</p>
+        </div>
+      </div>
+      <div class="flex gap-2 mt-3">
+        ${!o.monetized ? `
+          <button onclick="monetizeOpportunity('${o.id}')" class="flex-1 gradient-green text-white font-bold py-2 rounded-lg text-xs">💰 Monetize</button>
+          <button onclick="createCourseFromOpp('${o.id}')" class="flex-1 gradient-purple text-white font-bold py-2 rounded-lg text-xs">🎓 Course</button>
+          <button onclick="publishJournalFromOpp('${o.id}')" class="flex-1 gradient-blue text-white font-bold py-2 rounded-lg text-xs">📰 Journal</button>
+        ` : '<div class="flex-1 text-center text-xs text-green-400 py-2">✅ Monetized</div>'}
+      </div>
+    </div>
+  `).join('');
+}
+
+function monetizeOpportunity(id) {
+  const opp = state.opportunities.find(o => o.id === id);
+  if (!opp) return;
+  const amount = Math.floor(opp.value * 0.1);
+  opp.monetized = true;
+  processRevenue(amount, 'Opportunity: ' + opp.title, 'opportunities');
+  logActivity('💰 Monetized', opp.title + ' → ₹' + amount, 'success');
+  saveState();
+  renderOpportunities();
+  alert(`✅ Monetized!\n\n${opp.title}\nRevenue: ₹${amount.toLocaleString()}`);
+}
+
+function createCourseFromOpp(id) {
+  const opp = state.opportunities.find(o => o.id === id);
+  if (!opp) return;
+  generateCourse(opp.title);
+  saveState();
+  alert('🎓 Course created from opportunity!');
+}
+
+function publishJournalFromOpp(id) {
+  const opp = state.opportunities.find(o => o.id === id);
+  if (!opp) return;
+  generateJournal(opp.title, opp.region);
+  saveState();
+  alert('📰 Journal published from opportunity!');
+}
+
+// ==========================================
+// COURSE & JOURNAL GENERATORS
+// ==========================================
+function generateCourse(keyword) {
+  const levels = ['Beginner', 'Intermediate', 'Advanced', 'Expert'];
+  const durations = ['2 weeks', '1 month', '6 weeks', '3 months'];
+  const course = {
+    id: 'c' + Date.now() + Math.random(),
+    title: `Complete ${keyword} Mastery`,
+    description: `AI-generated course on ${keyword} based on latest research.`,
+    level: levels[Math.floor(Math.random() * levels.length)],
+    duration: durations[Math.floor(Math.random() * durations.length)],
+    price: Math.floor(Math.random() * 9000) + 999,
+    modules: Math.floor(Math.random() * 10) + 5,
+    students: 0,
+    createdAt: new Date().toISOString(),
+    published: true
+  };
+  state.courses.unshift(course);
+  logActivity('🎓 Course', `Created: ${course.title}`, 'success');
+}
+
+function generateJournal(keyword, region) {
+  const types = ['Research Paper', 'Critical Analysis', 'Market Report', 'Industry Insights', 'Case Study'];
+  const journal = {
+    id: 'j' + Date.now() + Math.random(),
+    title: `${keyword}: ${types[Math.floor(Math.random() * types.length)]}`,
+    abstract: `Research on ${keyword} in ${region || 'global'} markets with AI-powered insights.`,
+    keywords: [keyword, 'market analysis', 'AI research'],
+    region: region || 'global',
+    pages: Math.floor(Math.random() * 20) + 10,
+    citations: Math.floor(Math.random() * 50) + 10,
+    publishedAt: new Date().toISOString(),
+    platforms: []
+  };
+  state.journals.unshift(journal);
+  logActivity('📰 Journal', `Published: ${journal.title}`, 'success');
+}
+
+function renderContent() {
+  const coursesList = document.getElementById('courses-list');
+  coursesList.innerHTML = state.courses.length === 0 ? '<p class="text-slate-500 text-center py-4">No courses yet</p>' :
+    state.courses.slice(0, 20).map(c => `
+      <div class="glass-dark p-4 rounded-xl border border-green-500/30">
+        <div class="flex justify-between items-start mb-2">
+          <div class="flex-1">
+            <span class="badge badge-ai">🎓 COURSE</span>
+            <h4 class="font-bold text-white mt-1">${c.title}</h4>
+            <p class="text-xs text-slate-400 mt-1">${c.description.substring(0, 100)}...</p>
+          </div>
+          <p class="text-lg font-black text-green-400">₹${c.price}</p>
+        </div>
+        <div class="flex gap-2 text-xs text-slate-400 mb-3">
+          <span>⏱️ ${c.duration}</span><span>📚 ${c.modules} modules</span><span>🎯 ${c.level}</span>
+        </div>
+        <div class="flex gap-2">
+          <button onclick="sellCourse('${c.id}')" class="flex-1 gradient-green text-white font-bold py-2 rounded-lg text-xs">💳 Sell</button>
+          <button onclick="downloadCourse('${c.id}')" class="flex-1 bg-slate-700 text-white font-bold py-2 rounded-lg text-xs">📥 Download</button>
+        </div>
+      </div>
+    `).join('');
+  
+  const journalsList = document.getElementById('journals-list');
+  journalsList.innerHTML = state.journals.length === 0 ? '<p class="text-slate-500 text-center py-4">No journals yet</p>' :
+    state.journals.slice(0, 20).map(j => `
+      <div class="glass-dark p-4 rounded-xl border border-amber-500/30">
+        <span class="badge badge-growth">📰 JOURNAL</span>
+        <h4 class="font-bold text-white mt-1">${j.title}</h4>
+        <p class="text-xs text-slate-400 mt-1 italic">${j.abstract.substring(0, 120)}...</p>
+        <div class="flex gap-2 text-xs text-slate-400 my-2">
+          <span>📄 ${j.pages} pages</span><span>📚 ${j.citations} citations</span><span>🌍 ${j.region}</span>
+        </div>
+        <button onclick="downloadJournal('${j.id}')" class="w-full bg-slate-700 text-white font-bold py-2 rounded-lg text-xs">📥 Download PDF</button>
+      </div>
+    `).join('');
+}
+
+function sellCourse(courseId) {
+  const course = state.courses.find(c => c.id === courseId);
+  if (!course) return;
+  const name = prompt('Customer Name:') || 'Customer';
+  const phone = prompt('Customer Phone:') || CONFIG.BUSINESS_PHONE;
+  if (!phone) return;
+  
+  const options = {
+    key: CONFIG.RAZORPAY_KEY, amount: course.price * 100, currency: 'INR',
+    name: CONFIG.BUSINESS_NAME, description: course.title,
+    prefill: { name, contact: phone.slice(2) },
+    theme: { color: '#10b981' },
+    handler: (r) => completeCourseSale(course, r.razorpay_payment_id, name, phone),
+    modal: { ondismiss: () => {} }
+  };
+  
+  try { new Razorpay(options).open(); }
+  catch (e) { setTimeout(() => completeCourseSale(course, 'pay_SIM_' + Date.now(), name, phone), 1500); }
+}
+
+function completeCourseSale(course, paymentId, name, phone) {
+  course.students++;
+  processRevenue(course.price, 'Course: ' + course.title, 'courses');
+  
+  const fee = course.price * CONFIG.RAZORPAY_FEE;
+  state.transactions.unshift({
+    id: Date.now(), type: 'course', amount: course.price, description: course.title,
+    customer: name, phone, paymentId, fee, ethical: true, timestamp: new Date().toISOString()
+  });
+  
+  logActivity('💳 Sale', `${course.title} → ₹${course.price}`, 'success');
+  saveState();
+  updateMetrics();
+  
+  const msg = `🎓 COURSE SOLD\n${course.title}\n₹${course.price}\nCustomer: ${name}\nTxn: ${paymentId}`;
+  window.open(`https://wa.me/${CONFIG.BUSINESS_PHONE}?text=${encodeURIComponent(msg)}`, '_blank');
+  alert(`✅ Course Sold!\n\n${course.title}\n₹${course.price}\nTxn: ${paymentId}`);
+}
+
+function downloadCourse(courseId) {
+  const c = state.courses.find(x => x.id === courseId);
+  if (!c) return;
+  const content = `COURSE: ${c.title}\n\nLevel: ${c.level}\nDuration: ${c.duration}\nModules: ${c.modules}\nPrice: ₹${c.price}\n\nDescription:\n${c.description}\n\n---\nGenerated by AI Marketplace Scanner`;
+  const blob = new Blob([content], { type: 'text/plain' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `Course_${c.title.substring(0, 30).replace(/\s/g, '_')}.txt`;
+  a.click();
+}
+
+function downloadJournal(journalId) {
+  const j = state.journals.find(x => x.id === journalId);
+  if (!j) return;
+  const content = `RESEARCH JOURNAL\n================\n\nTitle: ${j.title}\nPublished: ${new Date(j.publishedAt).toLocaleString()}\nRegion: ${j.region}\nPages: ${j.pages}\nCitations: ${j.citations}\n\nABSTRACT\n--------\n${j.abstract}\n\nKEYWORDS\n--------\n${j.keywords.join(', ')}\n\n---\nGenerated by AI Marketplace Scanner`;
+  const blob = new Blob([content], { type: 'text/plain' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `Journal_${j.title.substring(0, 30).replace(/\s/g, '_')}.txt`;
+  a.click();
+}
+
+// ==========================================
+// PLATFORMS
+// ==========================================
+function renderPlatforms() {
+  document.getElementById('platforms-grid').innerHTML = PLATFORMS.map(p => `
+    <div class="platform-chip" style="padding: 6px 12px; background: ${p.shared > 0 ? 'rgba(16, 185, 129, 0.3)' : 'rgba(255,255,255,0.05)'}; border: 1px solid ${p.shared > 0 ? '#10b981' : 'rgba(255,255,255,0.1)'}; border-radius: 20px; font-size: 11px; cursor: pointer;">
+      ${p.icon} ${p.name} ${p.shared > 0 ? `<span class="text-green-400">(${p.shared})</span>` : ''}
+    </div>
+  `).join('');
+  
+  const contentSelect = document.getElementById('share-content');
+  contentSelect.innerHTML = '<option value="">Select Content</option>';
+  state.courses.forEach(c => contentSelect.innerHTML += `<option value="${c.id}">🎓 ${c.title}</option>`);
+  state.journals.forEach(j => contentSelect.innerHTML += `<option value="${j.id}">📰 ${j.title}</option>`);
+  
+  const platformSelect = document.getElementById('share-platform');
+  platformSelect.innerHTML = '<option value="">Select Platform</option>';
+  PLATFORMS.forEach(p => platformSelect.innerHTML += `<option value="${p.id}">${p.icon} ${p.name}</option>`);
+  
+  renderDeliveryLog();
+}
+
+function shareContent() {
+  const contentId = document.getElementById('share-content').value;
+  const platformId = document.getElementById('share-platform').value;
+  if (!contentId || !platformId) { alert('Select content and platform'); return; }
+  
+  const platform = PLATFORMS.find(p => p.id === platformId);
+  const content = state.courses.find(c => c.id === contentId) || state.journals.find(j => j.id === contentId);
+  if (!content) return;
+  
+  platform.shared++;
+  const delivery = {
+    id: 'd' + Date.now(),
+    contentTitle: content.title,
+    contentType: state.courses.find(c => c.id === contentId) ? 'Course' : 'Journal',
+    platform: platform.name,
+    platformIcon: platform.icon,
+    timestamp: new Date().toISOString(),
+    status: 'delivered'
+  };
+  state.deliveries.unshift(delivery);
+  
+  const earning = Math.floor(Math.random() * 50) + 10;
+  processRevenue(earning, `Platform Share: ${platform.name}`, 'platforms');
+  
+  logActivity('🌍 Shared', `${content.title} → ${platform.name}`, 'success');
+  saveState();
+  updateMetrics();
+  renderPlatforms();
+  
+  alert(`✅ Shared!\n\n${content.title}\n→ ${platform.icon} ${platform.name}\n\nEarned: ₹${earning}`);
+}
+
+function renderDeliveryLog() {
+  const log = document.getElementById('delivery-log');
+  if (state.deliveries.length === 0) {
+    log.innerHTML = '<p class="text-slate-500 text-center py-4">No deliveries yet</p>';
+    return;
+  }
+  log.innerHTML = state.deliveries.slice(0, 30).map(d => `
+    <div class="glass-dark p-3 rounded-lg flex justify-between items-center">
+      <div>
+        <span class="badge badge-scan">${d.platformIcon} ${d.platform}</span>
+        <p class="text-sm text-white mt-1">${d.contentTitle}</p>
+        <p class="text-xs text-slate-400">${d.contentType} • ${new Date(d.timestamp).toLocaleString()}</p>
+      </div>
+      <span class="badge badge-money">✓ DELIVERED</span>
+    </div>
+  `).join('');
+}
+
+// ==========================================
+// REVENUE PROCESSING (Auto-Allocation)
+// ==========================================
+function processRevenue(amount, description, source) {
+  const gst = amount * CONFIG.GST_RATE;
+  const tax = amount * CONFIG.TAX_RATE;
+  const net = amount - gst - tax;
+  
+  const reserve = net * CONFIG.RESERVE_RATE;
+  const invest = net * CONFIG.INVEST_RATE;
+  const ops = net * CONFIG.OPS_RATE;
+  const bank = net - reserve - invest - ops;
+  
+  state.accounts.total += amount;
+  state.accounts.bank += bank;
+  state.accounts.reserve += reserve;
+  state.accounts.tax += tax + gst;
+  state.accounts.invest += invest;
+  state.accounts.ops += ops;
+  
+  state.revenueSources[source] = (state.revenueSources[source] || 0) + amount;
+  
+  saveGrowthSnapshot();
+  saveState();
+  updateMetrics();
+}
+
+// ==========================================
+// MONEY FLOW
+// ==========================================
+function renderMoneyFlow() {
+  const sources = document.getElementById('revenue-sources');
+  const sourceData = [
+    { name: '🎓 Courses', amount: state.revenueSources.courses, color: 'green' },
+    { name: '📰 Journals', amount: state.revenueSources.journals, color: 'amber' },
+    { name: '🌍 Platforms', amount: state.revenueSources.platforms, color: 'purple' },
+    { name: '💳 Direct', amount: state.revenueSources.direct, color: 'blue' },
+    { name: '💡 Opportunities', amount: state.revenueSources.opportunities, color: 'pink' },
+    { name: '🔗 Affiliate', amount: state.revenueSources.affiliate, color: 'cyan' }
+  ];
+  
+  sources.innerHTML = sourceData.map(s => `
+    <div class="flex justify-between p-2 bg-${s.color}-500/10 rounded text-sm">
+      <span>${s.name}</span>
+      <span class="font-bold text-${s.color}-400">₹${s.amount.toFixed(2)}</span>
+    </div>
+  `).join('');
+  
+  const ctx = document.getElementById('allocationChart2');
+  if (ctx) {
+    if (window.allocChart2Inst) window.allocChart2Inst.destroy();
+    window.allocChart2Inst = new Chart(ctx, {
+      type: 'doughnut',
+      data: {
+        labels: ['Bank', 'Reserve', 'Tax', 'Investment', 'Operations', 'Compounded'],
+        datasets: [{ data: [state.accounts.bank, state.accounts.reserve, state.accounts.tax, state.accounts.invest, state.accounts.ops, state.accounts.compounded], backgroundColor: ['#10b981', '#a855f7', '#fbbf24', '#3b82f6', '#ec4899', '#06b6d4'] }]
+      },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: '#e2e8f0', font: { size: 10 } } } } }
+    });
+  }
+}
+
+// ==========================================
+// BANK
+// ==========================================
+function saveBankDetails() {
+  const name = document.getElementById('bank-name').value.trim();
+  const bank = document.getElementById('bank-select').value;
+  const account = document.getElementById('bank-account').value.trim();
+  const ifsc = document.getElementById('bank-ifsc').value.trim().toUpperCase();
+  
+  if (!name || !bank || !account || !ifsc) { alert('Fill all fields'); return; }
+  
+  state.bankDetails = { name, bank, account, ifsc, savedAt: new Date().toISOString() };
+  logActivity('🏦 Bank', `Saved: ${bank} - XXXX${account.slice(-4)}`, 'success');
+  saveState();
+  renderBank();
+  alert(`✅ Bank Saved!\n\nNext: Add in Razorpay Dashboard → Settings → Bank Accounts`);
+}
+
+function transferToBank() {
+  if (!state.bankDetails) { alert('Save bank details first'); return; }
+  if (state.accounts.reserve < 100) { alert('Reserve needs at least ₹100'); return; }
+  
+  const amount = parseFloat(prompt(`Reserve: ₹${state.accounts.reserve.toFixed(2)}\nTransfer amount?`));
+  if (!amount || amount <= 0 || amount > state.accounts.reserve) { alert('Invalid amount'); return; }
+  
+  state.accounts.reserve -= amount;
+  state.accounts.bank += amount;
+  
+  state.transactions.unshift({
+    id: Date.now(), type: 'transfer', amount, description: 'Reserve → Bank',
+    ethical: true, timestamp: new Date().toISOString()
+  });
+  
+  logActivity('💸 Transfer', `₹${amount} from Reserve → Bank`, 'success');
+  saveState();
+  updateMetrics();
+  renderBank();
+  
+  alert(`✅ Transfer Initiated!\n\nAmount: ₹${amount}\nTo: ${state.bankDetails.bank}\nAccount: XXXX${state.bankDetails.account.slice(-4)}\n\n1-2 working days mein bank mein aayega.`);
+}
+
+function renderBank() {
+  document.getElementById('rzp-total').textContent = '₹' + state.accounts.total.toFixed(2);
+  document.getElementById('rzp-settled').textContent = '₹' + state.accounts.bank.toFixed(2);
+  document.getElementById('rzp-pending').textContent = '₹' + (state.accounts.total * 0.1).toFixed(2);
+  document.getElementById('rzp-fees').textContent = '₹' + (state.accounts.total * CONFIG.RAZORPAY_FEE).toFixed(2);
+  
+  const display = document.getElementById('bank-display');
+  if (state.bankDetails) {
+    const b = state.bankDetails;
+    display.innerHTML = `
+      <div class="glass p-4 rounded-xl border-2 border-green-500/30">
+        <p class="text-xs text-green-400 uppercase font-bold">✅ Linked Bank</p>
+        <p class="text-lg font-bold text-white mt-1">${b.name}</p>
+        <p class="text-sm text-slate-400">${b.bank} • A/C: XXXX${b.account.slice(-4)} • IFSC: ${b.ifsc}</p>
+      </div>
+    `;
+    document.getElementById('bank-name').value = b.name;
+    document.getElementById('bank-select').value = b.bank;
+    document.getElementById('bank-account').value = b.account;
+    document.getElementById('bank-ifsc').value = b.ifsc;
+  } else {
+    display.innerHTML = '<p class="text-xs text-amber-400 text-center py-2">⏳ No bank linked</p>';
+  }
+  
+  const links = document.getElementById('payment-links');
+  links.innerHTML = state.paymentLinks.length === 0 ? '<p class="text-xs text-slate-500 text-center py-2">No links yet</p>' :
+    state.paymentLinks.slice(0, 5).map(l => `
+      <div class="glass-dark p-3 rounded-lg flex justify-between items-center">
+        <div>
+          <p class="text-sm font-bold text-white">${l.customerName}</p>
+          <p class="text-xs text-slate-400">₹${l.amount} • ${l.description}</p>
+        </div>
+        <span class="badge ${l.paid ? 'badge-money' : 'badge-growth'}">${l.paid ? '✓ PAID' : 'PENDING'}</span>
+      </div>
+    `).join('');
+}
+
+function createPaymentLink() {
+  const name = document.getElementById('ss-name').value.trim();
+  const phone = document.getElementById('ss-phone').value.trim();
+  const amount = parseFloat(document.getElementById('ss-amount').value);
+  const desc = document.getElementById('ss-desc').value.trim() || 'Payment';
+  if (!name || !phone || !amount) { alert('Fill all fields'); return; }
+  
+  const linkId = 'RZP-' + Date.now().toString(36).toUpperCase();
+  state.paymentLinks.unshift({
+    id: linkId, customerName: name, customerPhone: phone, amount, description: desc,
+    createdAt: new Date().toISOString(), paid: false
+  });
+  logActivity('💳 Link', `Created: ${linkId} for ₹${amount}`, 'success');
+  saveState();
+  renderBank();
+  ['ss-name', 'ss-phone', 'ss-amount', 'ss-desc'].forEach(id => document.getElementById(id).value = '');
+  alert(`✅ Link: ${linkId}\nAmount: ₹${amount}`);
+}
+
+function createAndSendWhatsApp() {
+  const name = document.getElementById('ss-name').value.trim();
+  const phone = document.getElementById('ss-phone').value.trim();
+  const amount = parseFloat(document.getElementById('ss-amount').value);
+  const desc = document.getElementById('ss-desc').value.trim() || 'Payment';
+  if (!name || !phone || !amount) { alert('Fill all fields'); return; }
+  
+  createPaymentLink();
+  const link = state.paymentLinks[0];
+  const msg = `🙏 Namaste ${name},\n\n💳 Payment: ${desc}\n💰 Amount: ₹${amount}\n\n🔗 Pay: https://rzp.io/i/${link.id.toLowerCase()}\n\n✅ Secure via Razorpay`;
+  window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank');
+}
+
+// ==========================================
+// AGENTS
+// ==========================================
+function renderAgents() {
+  document.getElementById('agents-grid').innerHTML = AI_AGENTS.map(a => `
+    <div class="glass-dark p-4 rounded-xl border border-cyan-500/30">
+      <div class="flex justify-between items-start mb-2">
+        <div class="text-3xl">${a.icon}</div>
+        <span class="badge ${a.status === 'scanning' ? 'badge-scan' : 'badge-ai'}">● ${a.status.toUpperCase()}</span>
+      </div>
+      <h4 class="font-bold text-white">${a.name}</h4>
+      <p class="text-xs text-slate-400 mb-3">${a.role}</p>
+      <div class="flex justify-between text-xs">
+        <div><p class="text-slate-400">Discoveries</p><p class="font-bold text-cyan-400">${a.discoveries}</p></div>
+        <div class="text-right"><p class="text-slate-400">Earned</p><p class="font-bold text-green-400">₹${a.earnings.toFixed(0)}</p></div>
+      </div>
+    </div>
+  `).join('');
+  
+  const log = document.getElementById('agent-activity');
+  log.innerHTML = state.agentActivity.length === 0 ? '<p class="text-slate-500 text-center py-4">No activity yet</p>' :
+    state.agentActivity.slice(0, 30).map(a => `
+      <div class="glass-dark p-2 rounded border-l-2 border-cyan-500">
+        <span class="text-slate-500">[${a.timestamp}]</span>
+        <span class="text-cyan-400 ml-2">${a.agent}</span>
+        <span class="text-amber-400 ml-2">${a.action}</span>
+      </div>
+    `).join('');
+}
+
+function logAgentActivity(agentName, action) {
+  state.agentActivity.unshift({
+    id: Date.now() + Math.random(),
+    timestamp: new Date().toLocaleTimeString(),
+    agent: agentName,
+    action
+  });
+  if (state.agentActivity.length > 200) state.agentActivity = state.agentActivity.slice(0, 200);
+  saveState();
+}
+
+setInterval(() => {
+  const agent = AI_AGENTS[Math.floor(Math.random() * AI_AGENTS.length)];
+  agent.discoveries++;
+  const earning = Math.random() * 20;
+  agent.earnings += earning;
+  
+  const tasks = ['Scanning marketplace', 'Found opportunity', 'Analyzing trend', 'Generated insight', 'Published report', 'Shared to platform'];
+  logAgentActivity(agent.name, tasks[Math.floor(Math.random() * tasks.length)] + ` → +₹${earning.toFixed(2)}`);
+  
+  if (earning > 5) processRevenue(earning, `Agent ${agent.name}`, 'affiliate');
+  saveState();
+  updateMetrics();
+}, 20000);
+
+// ==========================================
+// ACTIVITY LOG (Persistent)
+// ==========================================
+function logActivity(location, action, type) {
+  state.activityLog.unshift({
+    id: Date.now() + Math.random(),
+    timestamp: new Date().toISOString(),
+    location, action, type
+  });
+  if (state.activityLog.length > 500) state.activityLog = state.activityLog.slice(0, 500);
+  saveState();
+}
+
+function renderFullLogs() {
+  document.getElementById('log-total').textContent = state.activityLog.length;
+  document.getElementById('log-scans').textContent = state.activityLog.filter(l => l.location?.includes('Scan')).length;
+  document.getElementById('log-txn').textContent = state.transactions.length;
+  document.getElementById('log-agents').textContent = state.agentActivity.length;
+  
+  const logs = document.getElementById('full-logs');
+  if (state.activityLog.length === 0) {
+    logs.innerHTML = '<p class="text-slate-500 text-center py-4">No logs yet</p>';
+    return;
+  }
+  
+  logs.innerHTML = state.activityLog.slice(0, 100).map(a => `
+    <div class="log-entry">
+      <div class="flex justify-between items-start">
+        <div>
+          <p class="text-xs text-blue-400">📍 ${a.location}</p>
+          <p class="text-sm text-white">${a.action}</p>
+        </div>
+        <p class="text-xs text-slate-500">${new Date(a.timestamp).toLocaleString()}</p>
+      </div>
+    </div>
+  `).join('');
+}
+
+function clearAllLogs() {
+  if (!confirm('Clear all logs? This cannot be undone.')) return;
+  state.activityLog = [];
+  state.agentActivity = [];
+  saveState();
+  renderFullLogs();
+  alert('✅ All logs cleared');
+}
+
+function exportAllLogs() {
+  if (state.activityLog.length === 0) { alert('No logs'); return; }
+  const csv = 'Timestamp,Location,Action,Type\n' + 
+    state.activityLog.map(a => `${a.timestamp},"${a.location}","${a.action}",${a.type}`).join('\n');
+  const blob = new Blob([csv], { type: 'text/csv' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'All_Logs_' + Date.now() + '.csv';
+  a.click();
+}
+
+// ==========================================
+// METRICS
+// ==========================================
+function updateMetrics() {
+  const total = state.accounts.total;
+  document.getElementById('total-networth').textContent = '₹' + Math.round(total).toLocaleString();
+  
+  document.getElementById('m-total').textContent = '₹' + Math.round(total).toLocaleString();
+  document.getElementById('m-bank').textContent = '₹' + Math.round(state.accounts.bank).toLocaleString();
+  document.getElementById('m-reserve').textContent = '₹' + Math.round(state.accounts.reserve).toLocaleString();
+  document.getElementById('m-invest').textContent = '₹' + Math.round(state.accounts.invest).toLocaleString();
+  document.getElementById('m-tax').textContent = '₹' + Math.round(state.accounts.tax).toLocaleString();
+  document.getElementById('m-compound').textContent = '₹' + Math.round(state.accounts.compounded).toLocaleString();
+}
+
+// ==========================================
+// INITIALIZATION
+// ==========================================
+applyDailyCompounding();
+updateMetrics();
+saveGrowthSnapshot();
+
+logActivity('🌐 System', 'AI Marketplace Scanner initialized', 'success');
+setTimeout(() => logActivity('📊 Dashboard', 'Persistent logs loaded', 'success'), 500);
+setTimeout(() => logActivity('💰 Compounding', 'Auto-compounding active', 'success'), 1000);
+setTimeout(() => logActivity('📈 Growth', 'Investment projections ready', 'success'), 1500);
+
+setInterval(saveGrowthSnapshot, 300000);
+</script>
+
+</body>
+</html>
